@@ -1,0 +1,248 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AGI Memory</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <h1>AGI Memory</h1>
+            <p id="status">连接中</p>
+          </div>
+          <div class="brand-actions">
+            <button id="searchToggleBtn" class="icon-btn" type="button" title="显示搜索" aria-label="显示搜索" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+            </button>
+            <button id="newBtn" class="icon-btn" title="新增记忆">+</button>
+          </div>
+        </div>
+
+        <section id="searchPanel" class="search-panel hidden">
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="搜索记忆" />
+            <div class="search-action-group" id="searchActionGroup">
+              <button id="searchBtn" class="search-icon-btn" title="搜索" aria-label="搜索">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+              </button>
+              <button id="searchModeBtn" class="search-mode-btn" type="button" title="搜索模式" aria-label="搜索模式" aria-haspopup="true" aria-expanded="false">
+                <span class="mode-caret">▾</span>
+              </button>
+              <div id="searchModeMenu" class="search-mode-menu hidden" role="menu" aria-label="搜索模式">
+                <button type="button" data-mode="exact" class="active" title="只显示直接包含关键词的记忆"><span>精确</span><span class="checkmark">✓</span></button>
+                <button type="button" data-mode="hybrid" title="直接命中优先，同时补充相关结果"><span>混合</span><span class="checkmark">✓</span></button>
+                <button type="button" data-mode="semantic" title="按语义相似度查找相关记忆"><span>智能</span><span class="checkmark">✓</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="filters" id="filters">
+          <button data-type="" class="active">全部</button>
+          <button data-type="preference">偏好</button>
+          <button data-type="project">项目</button>
+          <button data-type="fact">事实</button>
+          <button data-type="lesson">经验</button>
+          <button data-type="event">事件</button>
+          <button data-type="note">笔记</button>
+        </div>
+        <div id="memoryList" class="memory-list"></div>
+      </aside>
+
+      <section class="editor">
+        <div class="toolbar">
+          <div>
+            <h2 id="editorTitle">新增记忆</h2>
+            <p id="metaLine">选择左侧记忆或直接填写</p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="rebuildBtn">重建关联</button>
+            <button id="graphBtn">图谱</button>
+            <button id="refreshBtn">刷新</button>
+          </div>
+        </div>
+
+        <form id="memoryForm" class="form">
+          <input type="hidden" id="memoryId" />
+          <label>
+            类型
+            <select id="type">
+              <option value="fact">事实</option>
+              <option value="event">事件</option>
+              <option value="lesson">经验</option>
+              <option value="preference">偏好</option>
+              <option value="project">项目</option>
+              <option value="note">笔记</option>
+            </select>
+          </label>
+          <label>
+            摘要
+            <input id="summary" placeholder="可选，一句话概括" />
+          </label>
+          <label class="wide">
+            内容
+            <textarea id="content" rows="10" placeholder="写入长期有用的事实、偏好、经验或项目上下文"></textarea>
+          </label>
+          <label>
+            标签
+            <input id="tags" placeholder="逗号分隔，如 user,project" />
+          </label>
+          <div class="split">
+            <label>
+              重要性
+              <input id="importance" type="range" min="1" max="5" value="3" />
+              <span id="importanceValue">3</span>
+            </label>
+            <label>
+              置信度
+              <input id="confidence" type="range" min="0" max="1" step="0.05" value="0.8" />
+              <span id="confidenceValue">0.8</span>
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">保存</button>
+            <button type="button" id="deleteBtn" class="danger">删除</button>
+            <button type="button" id="clearBtn">清空</button>
+          </div>
+        </form>
+
+        <section class="related-panel">
+          <div class="panel-head">
+            <h3>相关记忆</h3>
+            <p id="relatedStatus">选择一条记忆查看联系</p>
+          </div>
+          <div id="relatedList" class="related-list"></div>
+        </section>
+        <section id="graphPanel" class="graph-panel hidden">
+          <div class="graph-head">
+            <div>
+              <h3>记忆星图</h3>
+              <p id="graphHint">选中一条记忆后会自动居中</p>
+            </div>
+            <div class="graph-actions">
+              <button id="graphFocusBtn" type="button">聚焦当前</button>
+              <button id="graphReflowBtn" type="button">重排</button>
+            </div>
+          </div>
+          <div class="graph-stage">
+            <svg id="memoryGraph" viewBox="0 0 1200 720" preserveAspectRatio="none" aria-label="记忆星图"></svg>
+            <div id="graphDetail" class="graph-detail hidden"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <button id="settingsBtn" class="settings-fab" title="设置" aria-label="设置">⚙</button>
+
+    <div id="settingsOverlay" class="settings-overlay hidden" aria-hidden="true">
+      <section id="settingsPanel" class="settings-popover" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-head">
+          <div>
+            <h3 id="settingsTitle">设置</h3>
+            <p id="settingsStatus">本地配置会保存到项目目录</p>
+          </div>
+          <button id="closeSettingsBtn" class="icon-btn" title="关闭设置" aria-label="关闭设置">×</button>
+        </div>
+
+        <form id="settingsForm" class="settings-form">
+          <section class="settings-section">
+            <h4>外观</h4>
+            <label>
+              应用名称
+              <input id="settingAppName" maxlength="40" />
+            </label>
+            <div class="field-group">
+              <span>主题</span>
+              <div class="segmented" role="radiogroup" aria-label="主题">
+                <label><input name="settingTheme" type="radio" value="light" />浅色</label>
+                <label><input name="settingTheme" type="radio" value="dark" />深色</label>
+                <label><input name="settingTheme" type="radio" value="system" />跟随系统</label>
+              </div>
+            </div>
+            <div class="field-group">
+              <span>主色</span>
+              <div class="color-row" id="accentSwatches">
+                <button type="button" class="swatch" data-color="#0f766e" style="--swatch: #0f766e" title="青绿"></button>
+                <button type="button" class="swatch" data-color="#2563eb" style="--swatch: #2563eb" title="蓝色"></button>
+                <button type="button" class="swatch" data-color="#7c3aed" style="--swatch: #7c3aed" title="紫色"></button>
+                <button type="button" class="swatch" data-color="#db2777" style="--swatch: #db2777" title="玫红"></button>
+                <button type="button" class="swatch" data-color="#ea580c" style="--swatch: #ea580c" title="橙色"></button>
+                <input id="settingAccentColor" type="color" title="自定义主色" />
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <h4>常规</h4>
+            <label class="toggle-row">
+              <input id="settingConfirmDelete" type="checkbox" />
+              删除记忆前二次确认
+            </label>
+            <label class="toggle-row">
+              <input id="settingShowGraph" type="checkbox" />
+              启动后自动展开图谱
+            </label>
+            <label class="toggle-row">
+              <input id="settingAutoRebuild" type="checkbox" />
+              保存或删除后自动重建记忆关联
+            </label>
+          </section>
+
+          <section class="settings-section">
+            <h4>记忆默认值</h4>
+            <div class="settings-grid">
+              <label>
+                每次加载数量
+                <input id="settingListLimit" type="number" min="10" max="200" step="10" />
+              </label>
+              <label>
+                默认类型
+                <select id="settingDefaultType">
+                  <option value="fact">事实</option>
+                  <option value="event">事件</option>
+                  <option value="lesson">经验</option>
+                  <option value="preference">偏好</option>
+                  <option value="project">项目</option>
+                  <option value="note">笔记</option>
+                </select>
+              </label>
+              <label>
+                默认重要性
+                <input id="settingDefaultImportance" type="number" min="1" max="5" />
+              </label>
+              <label>
+                默认置信度
+                <input id="settingDefaultConfidence" type="number" min="0" max="1" step="0.05" />
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <h4>日志与路径</h4>
+            <label>
+              日志保留天数
+              <input id="settingLogRetention" type="number" min="1" max="90" />
+            </label>
+            <div id="pathList" class="path-list"></div>
+            <div>
+              <button type="button" id="reloadLogsBtn">刷新日志列表</button>
+            </div>
+            <div id="logList" class="log-list"></div>
+          </section>
+
+          <div class="settings-actions">
+            <button type="button" id="resetSettingsBtn">恢复默认</button>
+            <button type="submit" class="primary">保存设置</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,10 @@
+node_modules/
+logs/
+__pycache__/
+*.pyc
+memory.sqlite
+.agents/
+.codex/
+desktop-*.log
+ui-server-*.log
+launcher-*.log

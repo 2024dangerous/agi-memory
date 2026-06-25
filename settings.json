@@ -1,0 +1,20 @@
+{
+  "appName": "AGI Memory",
+  "language": "zh-CN",
+  "theme": "dark",
+  "accentColor": "#0f766e",
+  "memoryListLimit": 50,
+  "defaultMemoryType": "fact",
+  "defaultImportance": 3,
+  "defaultConfidence": 0.8,
+  "confirmBeforeDelete": true,
+  "autoRebuildLinks": false,
+  "showGraphOnStartup": false,
+  "logRetentionDays": 14,
+  "paths": {
+    "project": "C:\\Users\\v_pchzhou\\agi-memory",
+    "database": "C:\\Users\\v_pchzhou\\agi-memory\\memory.sqlite",
+    "logs": "C:\\Users\\v_pchzhou\\agi-memory\\logs",
+    "settings": "C:\\Users\\v_pchzhou\\agi-memory\\settings.json"
+  }
+}
